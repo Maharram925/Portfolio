@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexMind Studio — AI-Powered Web Solutions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080a0f;
+    --surface: #0e1117;
+    --surface2: #141820;
+    --border: rgba(255,255,255,0.07);
+    --accent: #00e5a0;
+    --accent2: #0066ff;
+    --accent3: #ff3d6e;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --card: #111520;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(8,10,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+  .logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-cta {
+    background: var(--accent);
+    color: var(--black) !important;
+    padding: 10px 22px;
+    border-radius: 6px;
+    font-weight: 600 !important;
+    transition: opacity 0.2s !important;
+  }
+  .nav-cta:hover { opacity: 0.85; color: var(--black) !important; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.04) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 30%, transparent 100%);
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 700px;
+    height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,160,0.08) 0%, transparent 70%);
+    top: -200px; right: -200px;
+    pointer-events: none;
+  }
+  .hero-glow2 {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,102,255,0.06) 0%, transparent 70%);
+    bottom: -100px; left: -100px;
+    pointer-events: none;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,229,160,0.08);
+    border: 1px solid rgba(0,229,160,0.2);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 32px;
+    width: fit-content;
+    animation: fadeUp 0.6s ease both;
+  }
+  .badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(48px, 7vw, 88px);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -2px;
+    margin-bottom: 28px;
+    max-width: 900px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  h1 .line2 { color: var(--accent); }
+  h1 .line3 { 
+    -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+    color: transparent;
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 520px;
+    margin-bottom: 48px;
+    line-height: 1.7;
+    font-weight: 300;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: var(--black);
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 15px;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.15); background: rgba(255,255,255,0.04); }
+
+  .hero-stats {
+    display: flex;
+    gap: 48px;
+    margin-top: 72px;
+    padding-top: 40px;
+    border-top: 1px solid var(--border);
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .stat-num span { color: var(--accent); }
+  .stat-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTIONS */
+  section { padding: 100px 48px; }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+
+  .section-desc {
+    color: var(--muted);
+    font-size: 17px;
+    max-width: 540px;
+    line-height: 1.7;
+    margin-bottom: 64px;
+    font-weight: 300;
+  }
+
+  /* SERVICES */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .service-card {
+    background: var(--card);
+    padding: 40px 36px;
+    transition: background 0.3s;
+    position: relative;
+  }
+  .service-card:hover { background: var(--surface2); }
+
+  .service-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 24px;
+  }
+
+  .service-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: -0.3px;
+  }
+
+  .service-desc {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .service-price {
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* PROJECTS */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+  .project-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .project-card:hover { border-color: rgba(0,229,160,0.25); transform: translateY(-4px); }
+
+  .project-preview {
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .project-meta {
+    padding: 28px;
+  }
+
+  .project-tags {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 4px 10px;
+    border-radius: 100px;
+    text-transform: uppercase;
+  }
+
+  .tag-ai { background: rgba(0,229,160,0.1); color: var(--accent); }
+  .tag-web { background: rgba(0,102,255,0.1); color: #4d94ff; }
+  .tag-app { background: rgba(255,61,110,0.1); color: #ff6b8a; }
+
+  .project-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+
+  .project-desc {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* LIVE DEMO SECTION */
+  .demo-section {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .demo-container {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  .demo-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 32px;
+    background: var(--black);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+  }
+
+  .demo-tab {
+    flex: 1;
+    padding: 10px 16px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .demo-tab.active {
+    background: var(--accent);
+    color: var(--black);
+    font-weight: 600;
+  }
+
+  .demo-panel { display: none; }
+  .demo-panel.active { display: block; }
+
+  .demo-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .demo-header {
+    background: var(--surface2);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .demo-dots { display: flex; gap: 6px; }
+  .demo-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  .demo-body { padding: 28px; }
+
+  .demo-input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .demo-input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .demo-input:focus { border-color: rgba(0,229,160,0.4); }
+  .demo-input::placeholder { color: var(--muted); }
+
+  .demo-btn {
+    background: var(--accent);
+    color: var(--black);
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .demo-btn:hover { opacity: 0.85; }
+  .demo-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .demo-output {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    min-height: 80px;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.7;
+    font-weight: 300;
+    position: relative;
+  }
+
+  .demo-output.loading::after {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin-left: 4px;
+    animation: blink 0.8s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .output-placeholder { color: var(--muted); font-style: italic; }
+
+  /* SELECT DEMO */
+  .demo-select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    width: 100%;
+    margin-bottom: 16px;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  /* CHAT DEMO */
+  .chat-messages {
+    height: 260px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-right: 4px;
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .msg {
+    max-width: 80%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .msg-user {
+    background: var(--accent);
+    color: var(--black);
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+    font-weight: 500;
+  }
+  .msg-ai {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+    font-weight: 300;
+  }
+
+  /* PROCESS */
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    position: relative;
+  }
+
+  .process-steps::before {
+    content: '';
+    position: absolute;
+    top: 28px;
+    left: calc(12.5% + 20px);
+    right: calc(12.5% + 20px);
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3), var(--accent));
+    opacity: 0.3;
+  }
+
+  .step {
+    text-align: center;
+    padding: 0 24px;
+  }
+
+  .step-num {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20px;
+    margin: 0 auto 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 10px;
+    letter-spacing: -0.2px;
+  }
+
+  .step-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* PRICING */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .pricing-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px 32px;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .pricing-card:hover { border-color: rgba(0,229,160,0.2); }
+  .pricing-card.featured {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, rgba(0,229,160,0.05), var(--card));
+  }
+
+  .featured-badge {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    color: var(--black);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+
+  .plan-name {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .plan-price {
+    font-family: 'Syne', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    margin-bottom: 4px;
+  }
+  .plan-price sup { font-size: 24px; vertical-align: top; margin-top: 10px; }
+  .plan-unit { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+
+  .plan-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .plan-features li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 300;
+  }
+  .plan-features li::before {
+    content: '✓';
+    color: var(--accent);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .plan-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+  }
+  .plan-btn:hover { background: rgba(255,255,255,0.05); }
+  .plan-btn.featured-btn {
+    background: var(--accent);
+    color: var(--black);
+    border: none;
+  }
+  .plan-btn.featured-btn:hover { opacity: 0.88; }
+
+  /* TESTIMONIALS */
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .testimonial {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+  }
+
+  .stars { color: #f59e0b; font-size: 14px; margin-bottom: 16px; }
+
+  .testimonial-text {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 300;
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .author-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+  }
+  .author-name { font-size: 14px; font-weight: 600; }
+  .author-role { font-size: 12px; color: var(--muted); }
+
+  /* CTA */
+  .cta-section {
+    text-align: center;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,229,160,0.06) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .cta-section h2 { position: relative; }
+  .cta-section p {
+    color: var(--muted);
+    font-size: 17px;
+    max-width: 480px;
+    margin: 0 auto 40px;
+    font-weight: 300;
+    line-height: 1.7;
+    position: relative;
+  }
+  .cta-actions { display: flex; gap: 16px; justify-content: center; position: relative; }
+
+  /* FOOTER */
+  footer {
+    padding: 40px 48px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--text); }
+
+  /* PROJECT PREVIEW BACKGROUNDS */
+  .preview-chat {
+    background: linear-gradient(135deg, #0a0f1a 0%, #0d1a2e 100%);
+  }
+  .preview-ecom {
+    background: linear-gradient(135deg, #0f0a1a 0%, #1a0d2e 100%);
+  }
+  .preview-dash {
+    background: linear-gradient(135deg, #0a1a0f 0%, #0d2e1a 100%);
+  }
+  .preview-land {
+    background: linear-gradient(135deg, #1a0f0a 0%, #2e1a0d 100%);
+  }
+
+  .preview-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 80%;
+    position: relative;
+  }
+
+  .preview-bar {
+    height: 8px;
+    border-radius: 100px;
+    opacity: 0.6;
+  }
+
+  /* SPINNER */
+  .spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(8,10,15,0.3);
+    border-top-color: var(--black);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin-right: 4px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section, .hero { padding-left: 24px; padding-right: 24px; }
+    h1 { font-size: 40px; letter-spacing: -1px; }
+    .services-grid, .pricing-grid, .testimonials-grid { grid-template-columns: 1fr; }
+    .projects-grid, .process-steps { grid-template-columns: 1fr 1fr; }
+    .hero-stats { gap: 24px; flex-wrap: wrap; }
+    footer { flex-direction: column; gap: 16px; text-align: center; }
+    .process-steps::before { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Nex<span>Mind</span> Studio</div>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#demo">Live Demo</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#contact" class="nav-cta">Hire Me →</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+
+  <div class="badge">🟢 Available for projects · Top Rated Seller</div>
+
+  <h1>
+    I Build<br>
+    <span class="line2">AI-Powered</span><br>
+    <span class="line3">Web Apps</span>
+  </h1>
+
+  <p class="hero-sub">
+    Custom web applications with built-in AI — chatbots, smart landing pages, automation dashboards, and more. Delivered fast, priced right.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#demo" class="btn-primary">▶ Try Live Demo</a>
+    <a href="#projects" class="btn-ghost">View Projects →</a>
+  </div>
+
+  <div class="hero-stats">
+    <div>
+      <div class="stat-num">47<span>+</span></div>
+      <div class="stat-label">Projects Delivered</div>
+    </div>
+    <div>
+      <div class="stat-num">100<span>%</span></div>
+      <div class="stat-label">Client Satisfaction</div>
+    </div>
+    <div>
+      <div class="stat-num">3<span>d</span></div>
+      <div class="stat-label">Avg. Delivery Time</div>
+    </div>
+    <div>
+      <div class="stat-num">5<span>★</span></div>
+      <div class="stat-label">Fiverr Rating</div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-label">What I Do</div>
+  <h2>AI Solutions for<br>Modern Businesses</h2>
+  <p class="section-desc">From smart chatbots to AI-powered dashboards — I build tools that actually work and save your team hours every week.</p>
+
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon" style="background: rgba(0,229,160,0.1)">🤖</div>
+      <div class="service-title">AI Chatbots & Assistants</div>
+      <div class="service-desc">Custom chatbots trained on your data. Answer questions, qualify leads, and support customers 24/7 — no human needed.</div>
+      <div class="service-price">Starting at $150</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon" style="background: rgba(0,102,255,0.1)">⚡</div>
+      <div class="service-title">AI Landing Pages</div>
+      <div class="service-desc">Conversion-focused landing pages with AI-generated personalization, dynamic copy, and smart CTAs.</div>
+      <div class="service-price">Starting at $200</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon" style="background: rgba(255,61,110,0.1)">📊</div>
+      <div class="service-title">Smart Dashboards</div>
+      <div class="service-desc">Data dashboards with AI summaries and natural language queries. Ask questions, get answers instantly.</div>
+      <div class="service-price">Starting at $300</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon" style="background: rgba(255,200,0,0.1)">✍️</div>
+      <div class="service-title">AI Content Tools</div>
+      <div class="service-desc">Blog writers, product description generators, email composers — built for your specific niche and tone.</div>
+      <div class="service-price">Starting at $120</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon" style="background: rgba(0,229,160,0.1)">🛒</div>
+      <div class="service-title">AI-Enhanced Ecommerce</div>
+      <div class="service-desc">Product recommenders, smart search, auto-generated descriptions, and AI review summaries for your store.</div>
+      <div class="service-price">Starting at $250</div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon" style="background: rgba(0,102,255,0.1)">🔄</div>
+      <div class="service-title">Workflow Automation</div>
+      <div class="service-desc">Automate repetitive tasks — document processing, email classification, data extraction — with AI pipelines.</div>
+      <div class="service-price">Starting at $180</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" style="background: var(--surface); border-top: 1px solid var(--border)">
+  <div class="section-label">Portfolio</div>
+  <h2>Recent Projects</h2>
+  <p class="section-desc">Real AI applications built for real clients. Every project ships with clean code and full documentation.</p>
+
+  <div class="projects-grid">
+    <div class="project-card">
+      <div class="project-preview preview-chat">
+        <div class="preview-inner">
+          <div style="background: rgba(0,229,160,0.2); height:32px; border-radius:8px; width:70%; margin-bottom:4px; display:flex; align-items:center; padding:0 12px;">
+            <span style="font-size:12px; color: var(--accent); font-family:'DM Sans'">Hello! How can I help you today?</span>
+          </div>
+          <div style="background: rgba(255,255,255,0.08); height:28px; border-radius:8px; width:55%; align-self:flex-end; display:flex; align-items:center; padding:0 12px;">
+            <span style="font-size:11px; color: rgba(255,255,255,0.6); font-family:'DM Sans'">I need product info...</span>
+          </div>
+          <div style="background: rgba(0,229,160,0.15); height:44px; border-radius:8px; width:80%; display:flex; align-items:center; padding:0 12px;">
+            <span style="font-size:11px; color: rgba(0,229,160,0.9); font-family:'DM Sans'">Great! Here are our top 3 products for you...</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-meta">
+        <div class="project-tags">
+          <span class="tag tag-ai">AI Chat</span>
+          <span class="tag tag-web">React</span>
+        </div>
+        <div class="project-title">E-Commerce Support Bot</div>
+        <div class="project-desc">AI chatbot for a Shopify store handling 200+ daily customer queries. Reduced support tickets by 73%.</div>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-preview preview-dash">
+        <div class="preview-inner">
+          <div style="display:flex; gap:8px; width:100%">
+            <div style="flex:1; background: rgba(0,229,160,0.12); border-radius:8px; height:48px; display:flex; flex-direction:column; justify-content:center; padding:0 10px;">
+              <div style="font-size:18px; font-weight:800; color:var(--accent); font-family:'Syne'">$48K</div>
+              <div style="font-size:10px; color: rgba(255,255,255,0.4)">Revenue</div>
+            </div>
+            <div style="flex:1; background: rgba(0,102,255,0.12); border-radius:8px; height:48px; display:flex; flex-direction:column; justify-content:center; padding:0 10px;">
+              <div style="font-size:18px; font-weight:800; color:#4d94ff; font-family:'Syne'">1.2K</div>
+              <div style="font-size:10px; color: rgba(255,255,255,0.4)">Users</div>
+            </div>
+          </div>
+          <div style="background: rgba(255,255,255,0.05); border-radius:8px; height:36px; width:100%; display:flex; align-items:center; gap:6px; padding: 0 10px;">
+            <span style="font-size:11px; color: rgba(255,255,255,0.3)">🤖 AI Insight:</span>
+            <span style="font-size:11px; color: rgba(0,229,160,0.8)">Revenue up 22% vs last week</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-meta">
+        <div class="project-tags">
+          <span class="tag tag-ai">AI Analytics</span>
+          <span class="tag tag-app">Dashboard</span>
+        </div>
+        <div class="project-title">SaaS Analytics Dashboard</div>
+        <div class="project-desc">Real-time dashboard with AI-generated insights. Asks questions in plain English, gets instant answers.</div>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-preview preview-land">
+        <div class="preview-inner">
+          <div style="background: rgba(255,255,255,0.06); height:16px; border-radius:4px; width:45%"></div>
+          <div style="background: rgba(255,255,255,0.12); height:28px; border-radius:6px; width:90%; margin: 4px 0"></div>
+          <div style="background: rgba(255,255,255,0.06); height:10px; border-radius:4px; width:80%"></div>
+          <div style="background: rgba(255,255,255,0.06); height:10px; border-radius:4px; width:65%; margin-bottom:12px"></div>
+          <div style="background: var(--accent); height:32px; border-radius:8px; width:48%; display:flex; align-items:center; justify-content:center;">
+            <span style="font-size:12px; color: var(--black); font-weight:700; font-family:'DM Sans'">Get Started →</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-meta">
+        <div class="project-tags">
+          <span class="tag tag-web">Landing Page</span>
+          <span class="tag tag-ai">AI Copy</span>
+        </div>
+        <div class="project-title">AI-Personalized Landing Page</div>
+        <div class="project-desc">Dynamic landing page that rewrites headlines based on traffic source. Conversion rate increased by 41%.</div>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-preview preview-ecom">
+        <div class="preview-inner">
+          <div style="display:flex; gap:6px">
+            <div style="flex:1; background: rgba(255,61,110,0.1); border-radius:8px; height:56px; border: 1px solid rgba(255,61,110,0.15)"></div>
+            <div style="flex:1; background: rgba(0,102,255,0.1); border-radius:8px; height:56px; border: 1px solid rgba(0,102,255,0.15)"></div>
+            <div style="flex:1; background: rgba(0,229,160,0.1); border-radius:8px; height:56px; border: 1px solid rgba(0,229,160,0.15)"></div>
+          </div>
+          <div style="background: rgba(255,255,255,0.05); border-radius:8px; height:20px; width:100%; display:flex; align-items:center; padding: 0 10px;">
+            <span style="font-size:10px; color: rgba(255,255,255,0.3)">🤖 "Users who bought this also liked..."</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-meta">
+        <div class="project-tags">
+          <span class="tag tag-ai">Recommendations</span>
+          <span class="tag tag-app">Ecommerce</span>
+        </div>
+        <div class="project-title">Smart Product Recommender</div>
+        <div class="project-desc">AI recommendation engine for WooCommerce. Average order value increased by $34 per customer.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE DEMO -->
+<section id="demo" class="demo-section">
+  <div class="demo-container">
+    <div class="section-label" style="text-align:center">Interactive Demo</div>
+    <h2 style="text-align:center">Try It Right Now</h2>
+    <p class="section-desc" style="text-align:center; margin: 0 auto 40px">These are real AI tools running live. This is exactly what I build for clients.</p>
+
+    <div class="demo-tabs">
+      <button class="demo-tab active" onclick="switchTab('chat')">💬 AI Chatbot</button>
+      <button class="demo-tab" onclick="switchTab('copy')">✍️ Copy Generator</button>
+      <button class="demo-tab" onclick="switchTab('analyzer')">🔍 Text Analyzer</button>
+    </div>
+
+    <!-- CHAT DEMO -->
+    <div class="demo-panel active" id="panel-chat">
+      <div class="demo-box">
+        <div class="demo-header">
+          <div class="demo-dots">
+            <div class="demo-dot" style="background:#ff5f57"></div>
+            <div class="demo-dot" style="background:#febc2e"></div>
+            <div class="demo-dot" style="background:#28c840"></div>
+          </div>
+          <span style="font-size:13px; color: var(--muted); margin-left:8px">🤖 AI Assistant — Demo</span>
+        </div>
+        <div class="demo-body">
+          <div class="chat-messages" id="chat-messages">
+            <div class="msg msg-ai">Hi! I'm your AI assistant. Ask me anything — product questions, support queries, or just say hello! 👋</div>
+          </div>
+          <div class="demo-input-row">
+            <input type="text" class="demo-input" id="chat-input" placeholder="Type your message..." onkeydown="if(event.key==='Enter') sendChat()">
+            <button class="demo-btn" onclick="sendChat()" id="chat-btn">Send ↗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COPY DEMO -->
+    <div class="demo-panel" id="panel-copy">
+      <div class="demo-box">
+        <div class="demo-header">
+          <div class="demo-dots">
+            <div class="demo-dot" style="background:#ff5f57"></div>
+            <div class="demo-dot" style="background:#febc2e"></div>
+            <div class="demo-dot" style="background:#28c840"></div>
+          </div>
+          <span style="font-size:13px; color: var(--muted); margin-left:8px">✍️ AI Copy Generator — Demo</span>
+        </div>
+        <div class="demo-body">
+          <select class="demo-select" id="copy-type">
+            <option value="headline">Landing Page Headline</option>
+            <option value="cta">Call-to-Action Button</option>
+            <option value="tagline">Product Tagline</option>
+            <option value="email">Email Subject Line</option>
+          </select>
+          <div class="demo-input-row">
+            <input type="text" class="demo-input" id="copy-input" placeholder="Describe your product or service...">
+            <button class="demo-btn" onclick="generateCopy()" id="copy-btn">Generate ✨</button>
+          </div>
+          <div class="demo-output" id="copy-output">
+            <span class="output-placeholder">Your AI-generated copy will appear here...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYZER DEMO -->
+    <div class="demo-panel" id="panel-analyzer">
+      <div class="demo-box">
+        <div class="demo-header">
+          <div class="demo-dots">
+            <div class="demo-dot" style="background:#ff5f57"></div>
+            <div class="demo-dot" style="background:#febc2e"></div>
+            <div class="demo-dot" style="background:#28c840"></div>
+          </div>
+          <span style="font-size:13px; color: var(--muted); margin-left:8px">🔍 AI Text Analyzer — Demo</span>
+        </div>
+        <div class="demo-body">
+          <textarea class="demo-input" id="analyzer-input" placeholder="Paste any text to analyze — customer review, product description, email..." style="width:100%; height:100px; resize:none; margin-bottom:12px; font-family:'DM Sans'"></textarea>
+          <div class="demo-input-row" style="margin-bottom:20px">
+            <select class="demo-select" id="analyzer-type" style="margin-bottom:0">
+              <option value="sentiment">Sentiment Analysis</option>
+              <option value="summary">Quick Summary</option>
+              <option value="improve">Improvement Tips</option>
+            </select>
+            <button class="demo-btn" onclick="analyzeText()" id="analyzer-btn">Analyze 🔍</button>
+          </div>
+          <div class="demo-output" id="analyzer-output">
+            <span class="output-placeholder">Analysis results will appear here...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-label">How It Works</div>
+  <h2>From Order to<br>Delivery in Days</h2>
+  <p class="section-desc" style="margin-bottom:72px">A streamlined process designed to get you results fast, without endless back-and-forth.</p>
+
+  <div class="process-steps">
+    <div class="step">
+      <div class="step-num" style="color: var(--accent); border-color: rgba(0,229,160,0.3)">01</div>
+      <div class="step-title">Brief</div>
+      <div class="step-desc">Tell me what you need. I ask the right questions to understand your exact goal.</div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="color: #4d94ff; border-color: rgba(0,102,255,0.3)">02</div>
+      <div class="step-title">Design</div>
+      <div class="step-desc">I design the UI and AI architecture before writing a single line of code.</div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="color: #ff6b8a; border-color: rgba(255,61,110,0.3)">03</div>
+      <div class="step-title">Build</div>
+      <div class="step-desc">Fast development with daily progress updates. You always know what's happening.</div>
+    </div>
+    <div class="step">
+      <div class="step-num" style="color: #f59e0b; border-color: rgba(245,158,11,0.3)">04</div>
+      <div class="step-title">Deliver</div>
+      <div class="step-desc">Clean code, full documentation, and 7 days of free post-delivery support.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" style="background: var(--surface); border-top: 1px solid var(--border)">
+  <div class="section-label">Packages</div>
+  <h2>Transparent Pricing</h2>
+  <p class="section-desc">No hidden fees. No surprises. Pick the package that fits your project.</p>
+
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price"><sup>$</sup>150</div>
+      <div class="plan-unit">one-time payment</div>
+      <ul class="plan-features">
+        <li>Single AI-powered page or widget</li>
+        <li>1 AI integration (chatbot or generator)</li>
+        <li>Mobile responsive design</li>
+        <li>3-day delivery</li>
+        <li>1 revision round</li>
+        <li>Source code included</li>
+      </ul>
+      <button class="plan-btn">Order Basic</button>
+    </div>
+
+    <div class="pricing-card featured">
+      <div class="featured-badge">⭐ Most Popular</div>
+      <div class="plan-name">Professional</div>
+      <div class="plan-price"><sup>$</sup>400</div>
+      <div class="plan-unit">one-time payment</div>
+      <ul class="plan-features">
+        <li>Full landing page or web app</li>
+        <li>Up to 3 AI features</li>
+        <li>Custom design system</li>
+        <li>5-day delivery</li>
+        <li>3 revision rounds</li>
+        <li>API integration & backend</li>
+        <li>7-day support after delivery</li>
+      </ul>
+      <button class="plan-btn featured-btn">Order Pro →</button>
+    </div>
+
+    <div class="pricing-card">
+      <div class="plan-name">Enterprise</div>
+      <div class="plan-price"><sup>$</sup>900</div>
+      <div class="plan-unit">one-time payment</div>
+      <ul class="plan-features">
+        <li>Full multi-page web application</li>
+        <li>Unlimited AI features</li>
+        <li>Custom AI model fine-tuning</li>
+        <li>10-day delivery</li>
+        <li>Unlimited revisions</li>
+        <li>Database & user auth setup</li>
+        <li>30-day priority support</li>
+      </ul>
+      <button class="plan-btn">Order Enterprise</button>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="reviews">
+  <div class="section-label">Client Reviews</div>
+  <h2>What Clients Say</h2>
+  <p class="section-desc" style="margin-bottom:48px">Real feedback from real Fiverr clients who got real results.</p>
+
+  <div class="testimonials-grid">
+    <div class="testimonial">
+      <div class="stars">★★★★★</div>
+      <div class="testimonial-text">"Delivered an AI chatbot in just 3 days that handles 80% of our customer support. Saved us $2,000/month in support costs. Absolutely incredible work."</div>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background: rgba(0,229,160,0.15); color: var(--accent)">M</div>
+        <div>
+          <div class="author-name">Marcus L.</div>
+          <div class="author-role">Founder, DropShip Co.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testimonial">
+      <div class="stars">★★★★★</div>
+      <div class="testimonial-text">"Best AI developer on Fiverr. Built our entire analytics dashboard with AI insights. Our team saves 5 hours a week on reporting. 100% recommend."</div>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background: rgba(0,102,255,0.15); color: #4d94ff">S</div>
+        <div>
+          <div class="author-name">Sarah K.</div>
+          <div class="author-role">Head of Growth, SaaS Startup</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testimonial">
+      <div class="stars">★★★★★</div>
+      <div class="testimonial-text">"The AI landing page he built increased our conversion rate by 41%. Clean code, fast delivery, great communication. Already ordered a second project."</div>
+      <div class="testimonial-author">
+        <div class="author-avatar" style="background: rgba(255,61,110,0.15); color: #ff6b8a">T</div>
+        <div>
+          <div class="author-name">Tom R.</div>
+          <div class="author-role">Marketing Director</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div class="section-label" style="margin: 0 auto 16px">Ready to Start?</div>
+  <h2>Let's Build Your<br>AI Application</h2>
+  <p>Message me on Fiverr and I'll respond within 2 hours. Tell me your idea and I'll tell you exactly how to bring it to life.</p>
+  <div class="cta-actions">
+    <a href="#" class="btn-primary">📩 Message on Fiverr</a>
+    <a href="#demo" class="btn-ghost">Try Demo First</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">Nex<span>Mind</span> Studio</div>
+  <div style="color: var(--muted); font-size:13px">© 2026 · AI-Powered Web Development</div>
+  <div class="footer-links">
+    <a href="#services">Services</a>
+    <a href="#projects">Portfolio</a>
+    <a href="#pricing">Pricing</a>
+  </div>
+</footer>
+
+<script>
+  // TAB SWITCHING
+  function switchTab(tab) {
+    document.querySelectorAll('.demo-tab').forEach((t, i) => {
+      t.classList.toggle('active', ['chat','copy','analyzer'][i] === tab);
+    });
+    document.querySelectorAll('.demo-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + tab).classList.add('active');
+  }
+
+  // CLAUDE API CALL
+  async function callClaude(prompt, systemPrompt = '') {
+    const messages = [{ role: 'user', content: prompt }];
+    const body = {
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      messages
+    };
+    if (systemPrompt) body.system = systemPrompt;
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    return data.content?.map(b => b.text || '').join('') || 'Sorry, something went wrong.';
+  }
+
+  // CHAT DEMO
+  const chatHistory = [
+    { role: 'assistant', content: "Hi! I'm your AI assistant. Ask me anything — product questions, support queries, or just say hello! 👋" }
+  ];
+
+  async function sendChat() {
+    const input = document.getElementById('chat-input');
+    const btn = document.getElementById('chat-btn');
+    const msgs = document.getElementById('chat-messages');
+    const text = input.value.trim();
+    if (!text) return;
+
+    // User message
+    msgs.innerHTML += `<div class="msg msg-user">${escHtml(text)}</div>`;
+    input.value = '';
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>';
+    msgs.scrollTop = msgs.scrollHeight;
+
+    // Typing indicator
+    const typingId = 'typing-' + Date.now();
+    msgs.innerHTML += `<div class="msg msg-ai" id="${typingId}" style="opacity:0.5">Thinking<span class="spinner" style="margin-left:6px; border-top-color:var(--accent)"></span></div>`;
+    msgs.scrollTop = msgs.scrollHeight;
+
+    try {
+      chatHistory.push({ role: 'user', content: text });
+      const reply = await callClaude(
+        chatHistory.map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`).join('\n'),
+        'You are a helpful AI assistant embedded in a web application portfolio demo. Be friendly, concise (max 3 sentences), and helpful. Speak naturally like a real product assistant.'
+      );
+      chatHistory.push({ role: 'assistant', content: reply });
+      document.getElementById(typingId)?.remove();
+      msgs.innerHTML += `<div class="msg msg-ai">${escHtml(reply)}</div>`;
+    } catch (e) {
+      document.getElementById(typingId)?.remove();
+      msgs.innerHTML += `<div class="msg msg-ai" style="color:var(--accent3)">Demo error — but this is exactly how your chatbot would work!</div>`;
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = 'Send ↗';
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  // COPY GENERATOR
+  async function generateCopy() {
+    const input = document.getElementById('copy-input').value.trim();
+    const type = document.getElementById('copy-type').value;
+    const output = document.getElementById('copy-output');
+    const btn = document.getElementById('copy-btn');
+    if (!input) { output.innerHTML = '<span style="color:var(--accent3)">Please describe your product first.</span>'; return; }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Generating...';
+    output.innerHTML = '';
+    output.classList.add('loading');
+
+    const typeLabels = {
+      headline: 'landing page headline (punchy, benefit-focused, max 12 words)',
+      cta: '3 different call-to-action button texts (action-oriented, max 5 words each)',
+      tagline: 'product tagline (memorable, brand-defining, max 8 words)',
+      email: '3 different email subject lines (curiosity-driven, max 10 words each)'
+    };
+
+    try {
+      const result = await callClaude(
+        `Generate a ${typeLabels[type]} for: "${input}". Return ONLY the copy text(s), no explanations, no quotes.`,
+        'You are an expert copywriter. Generate compelling, conversion-focused marketing copy. Be creative and specific. No fluff, no preamble — just the copy.'
+      );
+      output.classList.remove('loading');
+      output.innerHTML = result.replace(/\n/g, '<br>');
+    } catch (e) {
+      output.classList.remove('loading');
+      output.innerHTML = '<span style="color:var(--accent3)">Demo error — but this is exactly what your AI copy tool would generate!</span>';
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = 'Generate ✨';
+  }
+
+  // TEXT ANALYZER
+  async function analyzeText() {
+    const input = document.getElementById('analyzer-input').value.trim();
+    const type = document.getElementById('analyzer-type').value;
+    const output = document.getElementById('analyzer-output');
+    const btn = document.getElementById('analyzer-btn');
+    if (!input) { output.innerHTML = '<span style="color:var(--accent3)">Please paste some text first.</span>'; return; }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Analyzing...';
+    output.innerHTML = '';
+    output.classList.add('loading');
+
+    const prompts = {
+      sentiment: `Analyze the sentiment of this text. Give: overall sentiment (Positive/Negative/Neutral), confidence %, key emotional signals, and 1 actionable insight. Be concise.\n\nText: "${input}"`,
+      summary: `Summarize this text in 2-3 crisp sentences. Extract the core message and key points.\n\nText: "${input}"`,
+      improve: `Give 3 specific, actionable tips to improve this text. Focus on clarity, impact, and persuasion.\n\nText: "${input}"`
+    };
+
+    try {
+      const result = await callClaude(prompts[type], 'You are an expert text analyst. Be specific, concise, and genuinely useful. Format your response cleanly.');
+      output.classList.remove('loading');
+      output.innerHTML = result.replace(/\n/g, '<br>');
+    } catch (e) {
+      output.classList.remove('loading');
+      output.innerHTML = '<span style="color:var(--accent3)">Demo error — but this is exactly how your AI analyzer would work!</span>';
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = 'Analyze 🔍';
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // Enter key for copy
+  document.getElementById('copy-input')?.addEventListener('keydown', e => { if(e.key==='Enter') generateCopy(); });
+</script>
+</body>
+</html>
